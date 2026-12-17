@@ -1,6 +1,8 @@
 # Cleatbook
 
-A play-money sports prediction market built on a C++20 limit order book and matching engine. The engine has price-time priority, limit and market orders and cancels, with unit tests and latency benchmarks. Live market features and an AI market maker come later (see Roadmap).
+A play-money sports prediction market, planned on top of a C++20 limit order book and matching engine.
+
+**Status: early.** The build, test and CI setup is done; the engine itself is being written now. Planned: price-time priority, limit and market orders, O(1) cancels, unit tests and latency benchmarks, then live market features and an AI market maker (see Roadmap).
 
 ## Build and test
 
