@@ -1,6 +1,6 @@
-# Limit Order Book
+# Cleatbook
 
-A limit order book and matching engine in C++20: price-time priority, limit and market orders, cancels, with unit tests and latency benchmarks.
+A play-money sports prediction market built on a C++20 limit order book and matching engine. The engine has price-time priority, limit and market orders and cancels, with unit tests and latency benchmarks. Live market features and an AI market maker come later (see Roadmap).
 
 ## Build and test
 
