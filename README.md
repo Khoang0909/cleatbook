@@ -23,6 +23,7 @@ cmake -S . -B build-asan -DOB_SANITIZE=ON && cmake --build build-asan -j && ctes
 **Rules**
 
 - [x] Price units (whole numbers from 1 to 99, paying 100) and order ownership (an account id on every order)
+- [x] Weekly seasons, with everyone reset to the same balance
 - [ ] Agree the rest of the [market rules](docs/market-rules.md)
 
 **Engine**
@@ -35,22 +36,27 @@ cmake -S . -B build-asan -DOB_SANITIZE=ON && cmake --build build-asan -j && ctes
 - [ ] Concurrency: order gateway thread → engine thread via a lock-free SPSC queue (TSan in CI)
 - [ ] Replay a real or synthetic market-data file; results in this README
 
-**Play-money market**
+**Play-money market** (starts only after benchmarks and concurrency are done)
 
-- [ ] Accounts: starting balances, funds reserved for open orders, released on fill or cancel
+- [ ] Accounts and settlement ledger in Postgres: starting balances, and funds reserved for open orders and released on fill or cancel
 - [ ] YES/NO contracts and positions, with tests that points are never created or lost
+- [ ] Caps on what a player can lose or hold in one market, checked before an order reaches the book
 - [ ] Market life cycle: open, pause, close, one book per market
 - [ ] Payouts: final result, tie, postponed, cancelled; results confirmed by hand at first
+- [ ] Weekly seasons, a leaderboard ranked by profit, and badges
 
-**Live market features** (scope is a guess, to be confirmed)
+**Live market features**
 
-- [ ] Server that accepts orders and streams prices, trades and balances
-- [ ] Web page to browse games, trade and see positions
-- [ ] Game schedule and results feed, replacing results entered by hand
-- [ ] Trading while a game is being played
+- [ ] WebSocket stream of book depth and trades
+- [ ] Load test with many simulated clients
+- [ ] Dashboard: price chart, depth and trade tape
+- [ ] Replay of a recorded game's orders
+- [ ] Game schedule and results feed, replacing results entered by hand (a guess, to be confirmed)
+- [ ] Trading while a game is being played (a guess; still an open choice in the rules)
 
-**AI market maker** (scope is a guess, to be confirmed)
+**AI market maker**
 
-- [ ] Baseline bot: an ordinary account quoting both sides around a fixed estimate, with position limits
-- [ ] AI estimate of each game's chances to set the quotes, falling back to the baseline when it fails
-- [ ] Simulated games to compare it with the baseline: profit or loss, spread and time quoted
+- [ ] Baseline bot: an ordinary account quoting both sides around a fair value from live odds, with inventory limits (check the odds API's terms first)
+- [ ] AI that adjusts the fair value from news and explains each quote; risk caps stay in code, outside the AI's control
+- [ ] Compare the AI with the baseline on replayed games
+- [ ] Log tokens and cost for each AI decision
