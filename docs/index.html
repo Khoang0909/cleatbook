@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cleatbook trading screen mockup</title>
+<meta name="description" content="A clickable mockup of Cleatbook, a play-money sports prediction market. All games, prices and traders are made up.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Saira+Semi+Condensed:wght@500;600;700&display=swap">
+<style>
+body{margin:0;background:#fff}
+a{color:#17603a}a:hover{color:#10231a}
+.cb *{box-sizing:border-box;min-width:0}
+.cb button,.cb input{font:inherit;color:inherit}
+.cb button{cursor:pointer}
+.cb button:focus-visible,.cb input:focus-visible{outline:3px solid #ffc629;outline-offset:2px;box-shadow:0 0 0 2px #10231a}
+.num{font-family:'Saira Semi Condensed','Arial Narrow',sans-serif;font-variant-numeric:tabular-nums}
+.t{border-collapse:separate;border-spacing:0;width:100%;font-size:15px}
+.t th{text-align:left;font-weight:500;color:#4d6155;padding:0 10px 8px 0;border-bottom:2px solid #10231a;font-size:14px}
+.t td{padding:4px 10px 4px 0;border-bottom:1px solid #dbe4dc;height:44px}
+.p{border:1px solid transparent;background:none;border-radius:4px;min-width:52px;height:36px;font-size:18px!important;font-weight:600}
+.yes{background:#e3efe6}.yes:hover{border-color:#17603a}
+.no{background:#fff0c2}.no:hover{border-color:#8a6400}
+.quiet{background:#fff;border:1px solid #9fb0a4;border-radius:4px;min-height:44px;padding:0 14px;font-weight:600}
+.quiet:hover{border-color:#10231a}
+</style>
+</head>
+<body>
+<div id="app"><noscript>This mockup needs JavaScript to run.</noscript></div>
+
+<!-- mockup.js fills this in: {{name}} is a value, data-for repeats an element, data-if shows it conditionally. -->
+<template id="screen">
+<div class="cb" style="background: #ffffff; color: #10231a; font-family: Figtree, system-ui, sans-serif; font-size: 16px; line-height: 1.45; min-height: 100%">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding: 12px clamp(16px, 3vw, 40px)">
+<div class="num" style="font-size: 28px; font-weight: 700; line-height: 1">Cleatbook</div>
+<div style="flex: 1 1 240px; font-size: 14px; color: #4d6155">Mockup with made-up games and prices. Play money only. Not affiliated with the NFL.</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px">
+<div><span style="font-size: 14px; color: #4d6155">Available </span><strong class="num" style="font-size: 20px">{{avail}}</strong></div>
+<div><span style="font-size: 14px; color: #4d6155">Held for orders </span><strong class="num" style="font-size: 20px">{{held}}</strong></div>
+<button class="quiet" data-click="toggle">{{toggleLabel}}</button>
+<button class="quiet" data-click="reset">Start over</button>
+</div>
+</header>
+
+<nav aria-label="Games" style="background: #10231a; color: #ffffff; overflow-x: auto; padding: 0 clamp(16px, 3vw, 40px)">
+<div style="display: flex; gap: 4px; padding-top: 8px">
+
+<button data-for="g in games" data-click="g.pick" aria-pressed="{{g.on}}" style="flex: 1 0 192px; text-align: left; border: 0; border-radius: 4px 4px 0 0; padding: 10px 14px 12px; color: #ffffff; background: {{g.bg}}">
+<span style="display: flex; justify-content: space-between; gap: 10px; align-items: baseline"><span style="font-weight: 600; font-size: 15px">{{g.home}}</span><span class="num" style="font-size: 21px; font-weight: 700; line-height: 1">{{g.pct}}</span></span>
+<span style="display: block; font-size: 13px; color: #d5e4d8">{{g.sub}}</span>
+</button>
+</div>
+</nav>
+
+<main>
+<section style="background: #1b6338; color: #ffffff; padding: clamp(20px, 2.4vw, 32px) clamp(16px, 3vw, 40px)">
+<div style="display: flex; flex-wrap: wrap; gap: 28px">
+
+<div style="flex: 999 1 540px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px 24px">
+<div style="flex: 1 1 280px">
+<h1 class="num" style="margin: 0; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.05; font-weight: 600; text-wrap: balance">{{question}}</h1>
+<p style="margin: 6px 0 0; color: #e3efe6">{{when}}</p>
+</div>
+<div style="display: flex; align-items: baseline; gap: 8px"><span class="num" style="font-size: 60px; line-height: .9; font-weight: 700">{{last}}%</span><span style="color: #e3efe6">chance of yes</span></div>
+</div>
+
+<div role="img" aria-label="{{fieldLabel}}" style="position: relative; height: clamp(300px, 27vw, 390px); flex-grow: 1; border: 3px solid #ffffff; overflow: hidden; background: #1b6338">
+
+<div data-for="s in stripes" style="position: absolute; top: 0; bottom: 0; left: {{s.x}}%; width: 10%; background: {{s.bg}}; border-left: {{s.line}}"></div>
+
+<div data-for="y in yards" class="num" style="position: absolute; bottom: 4px; left: {{y.x}}%; transform: translateX(-50%); font-size: 19px; line-height: 1.3; font-weight: 600; z-index: 2; background: #1b6338; padding: 0 5px">{{y.x}}</div>
+<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<polyline points="{{trail}}" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"></polyline>
+</svg>
+<div style="position: absolute; top: 50%; bottom: 34px; left: {{last}}%; border-left: 2px dashed #ffffff"></div>
+
+<div data-for="b in bars" style="position: absolute; bottom: 34px; left: {{b.x}}%; width: .76%; transform: translateX(-50%); height: {{b.h}}%; background: {{b.c}}"></div>
+
+<div data-for="b in mine" style="position: absolute; bottom: calc(38px + {{b.h}}%); left: {{b.x}}%; transform: translateX(-50%); background: #10231a; font-size: 13px; line-height: 1; font-weight: 600; padding: 4px 5px; border-radius: 3px">You</div>
+<svg aria-hidden="true" viewBox="0 0 44 26" style="position: absolute; left: {{last}}%; top: 50%; width: 44px; height: 26px; transform: translate(-50%, -50%)">
+<path d="M1 13C9 -2 35 -2 43 13C35 28 9 28 1 13Z" fill="#8b3d1c"></path>
+<path d="M1 13C9 28 35 28 43 13C35 21 9 21 1 13Z" fill="#6d2c12"></path>
+<path d="M8 6.2Q11 13 8 19.8M36 6.2Q33 13 36 19.8" fill="none" stroke="#fff" stroke-width="2"></path>
+<path d="M15 12H29M18 9V15M22 9V15M26 9V15" fill="none" stroke="#fff" stroke-width="1.6"></path>
+</svg>
+<div style="position: absolute; top: 8px; left: 10px; font-size: 14px; background: #10231a; padding: 3px 8px; border-radius: 3px">Price path, from market open down to the ball</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; font-size: 14px">
+<span><span aria-hidden="true" style="display: inline-block; width: 10px; height: 14px; background: #ffffff; margin-right: 8px; vertical-align: -2px"></span>Orders backing YES</span>
+<span>Each yard is one point of price, 1 to 99</span>
+<span><span aria-hidden="true" style="display: inline-block; width: 10px; height: 14px; background: #ffc629; margin-right: 8px; vertical-align: -2px"></span>Orders backing NO</span>
+</div>
+</div>
+
+<form data-submit="submit" aria-label="Order ticket" style="flex: 1 1 330px; min-width: 0; background: #ffffff; color: #10231a; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; gap: 8px">
+
+<button data-for="a in acts" type="button" data-click="a.pick" aria-pressed="{{a.on}}" style="flex: 1; min-height: 44px; border: 0; border-bottom: 3px solid {{a.line}}; background: none; font-weight: 600">{{a.label}}</button>
+</div>
+<div style="display: flex; gap: 8px">
+<button type="button" data-click="pickYes" aria-pressed="{{isYes}}" style="flex: 1; min-height: 56px; border-radius: 4px; border: 2px solid #17603a; font-weight: 700; {{yesStyle}}">YES <span class="num" style="font-size: 20px">{{yesPx}}</span></button>
+<button type="button" data-click="pickNo" aria-pressed="{{isNo}}" style="flex: 1; min-height: 56px; border-radius: 4px; border: 2px solid #d9a100; font-weight: 700; {{noStyle}}">NO <span class="num" style="font-size: 20px">{{noPx}}</span></button>
+</div>
+<div style="display: flex; gap: 20px">
+
+<label data-for="a in types" style="display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer"><input type="radio" name="otype" checked="{{a.on}}" data-change="a.pick" style="width: 18px; height: 18px; accent-color: #17603a; margin: 0">{{a.label}}</label>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+
+<div data-for="f in fields">
+<label for="{{f.id}}" style="display: block; font-size: 14px; color: #4d6155; margin-bottom: 4px">{{f.label}}</label>
+<div style="display: flex; border: 1px solid #7d9184; border-radius: 4px; background: {{f.bg}}">
+<button type="button" aria-label="{{f.downLabel}}" disabled="{{f.off}}" data-click="f.down" style="width: 40px; flex: none; height: 46px; border: 0; background: none; font-size: 20px">−</button>
+<input id="{{f.id}}" class="num" inputmode="numeric" autocomplete="off" disabled="{{f.off}}" value="{{f.val}}" data-input="f.set" style="flex: 1; width: 100%; border: 0; background: none; text-align: center; font-size: 20px; font-weight: 600; padding: 0">
+<button type="button" aria-label="{{f.upLabel}}" disabled="{{f.off}}" data-click="f.up" style="width: 40px; flex: none; height: 46px; border: 0; background: none; font-size: 20px">+</button>
+</div>
+</div>
+</div>
+<div style="border-top: 1px solid #dbe4dc; padding-top: 10px; display: flex; flex-direction: column; gap: 4px">
+
+<div data-for="s in sums" style="display: flex; justify-content: space-between; gap: 12px"><span>{{s.k}}</span><strong class="num" style="font-size: 18px">{{s.v}}</strong></div>
+</div>
+<p style="margin: 0; font-size: 14px; color: #4d6155; min-height: 62px">{{explain}}</p>
+<button type="submit" disabled="{{closed}}" style="min-height: 52px; border: 0; border-radius: 4px; font-weight: 700; font-size: 17px; {{goStyle}}">{{goLabel}}</button>
+<p role="status" style="margin: 0; min-height: 44px; font-size: 15px; font-weight: 600; color: {{msgColor}}">{{msg}}</p>
+</form>
+</div>
+</section>
+
+<section style="padding: 32px clamp(16px, 3vw, 40px); display: flex; flex-wrap: wrap; gap: 36px 44px">
+<div style="flex: 3 1 400px; min-width: 0">
+<h2 class="num" style="margin: 0; font-size: 26px; font-weight: 600; line-height: 1.1">Order book</h2>
+<p style="margin: 4px 0 14px; color: #4d6155; font-size: 15px">{{spread}} Pick a price to fill in the ticket.</p>
+<table class="t">
+<thead><tr>
+<th scope="col" style="width: 18%">YES</th><th scope="col" style="width: 18%">NO</th><th scope="col" style="width: 24%">Contracts</th><th scope="col" style="width: 40%">Size at price</th>
+</tr></thead>
+<tbody>
+
+<tr data-for="r in ladder">
+<td style="border-bottom: {{r.edge}}"><button class="p yes num" data-click="r.buyYes" aria-label="{{r.yl}}">{{r.p}}</button></td>
+<td style="border-bottom: {{r.edge}}"><button class="p no num" data-click="r.buyNo" aria-label="{{r.nl}}">{{r.n}}</button></td>
+<td class="num" style="border-bottom: {{r.edge}}; font-size: 18px">{{r.q}}</td>
+<td style="border-bottom: {{r.edge}}"><div style="display: flex; align-items: center; gap: 8px"><div style="height: 18px; width: {{r.w}}%; flex: none; background: {{r.c}}"></div><span style="font-size: 13px; font-weight: 600; white-space: nowrap">{{r.you}}</span></div></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<div style="flex: 1 1 210px; min-width: 0">
+<h2 class="num" style="margin: 0; font-size: 26px; font-weight: 600; line-height: 1.1">Latest trades</h2>
+<p style="margin: 4px 0 14px; color: #4d6155; font-size: 15px">Newest first, at the YES price.</p>
+<table class="t">
+<thead><tr><th scope="col" style="width: 30%">YES</th><th scope="col" style="width: 35%">Contracts</th><th scope="col" style="width: 35%">Taker</th></tr></thead>
+<tbody>
+
+<tr data-for="t in trades"><td class="num" style="font-size: 18px; font-weight: 600">{{t.p}}</td><td class="num" style="font-size: 18px">{{t.q}}</td><td style="font-weight: {{t.w}}">{{t.by}}</td></tr>
+</tbody>
+</table>
+</div>
+
+<div style="flex: 3 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
+<div>
+<h2 class="num" style="margin: 0 0 14px; font-size: 26px; font-weight: 600; line-height: 1.1">Your contracts</h2>
+
+<table data-if="hasPos" class="t">
+<thead><tr><th scope="col" style="width: 32%">You hold</th><th scope="col" style="width: 20%">Paid each</th><th scope="col" style="width: 24%">Worth now</th><th scope="col" style="width: 24%">If right</th></tr></thead>
+<tbody>
+
+<tr data-for="r in positions"><th scope="row" style="border-bottom: 1px solid #dbe4dc; color: #10231a; font-size: 15px; padding: 8px 10px 8px 0"><span style="display: block; font-weight: 700">{{r.what}}</span><span style="display: block; font-size: 14px; color: #4d6155">{{r.team}}</span></th><td class="num" style="font-size: 18px">{{r.avg}}</td><td class="num" style="font-size: 18px">{{r.now}}</td><td class="num" style="font-size: 18px">{{r.win}}</td></tr>
+</tbody>
+</table>
+<p data-if="noPos" style="margin: 0">You hold nothing yet. Buy YES or NO in the ticket to take a side.</p>
+</div>
+<div>
+<h2 class="num" style="margin: 0 0 14px; font-size: 26px; font-weight: 600; line-height: 1.1">Your waiting orders</h2>
+
+<table data-if="hasOrd" class="t">
+<thead><tr><th scope="col" style="width: 44%">Order</th><th scope="col" style="width: 26%">Left to fill</th><th scope="col" style="width: 30%"><br></th></tr></thead>
+<tbody>
+
+<tr data-for="r in orders"><th scope="row" style="border-bottom: 1px solid #dbe4dc; color: #10231a; font-size: 15px; padding: 8px 10px 8px 0"><span style="display: block; font-weight: 700">{{r.what}}</span><span style="display: block; font-size: 14px; color: #4d6155">{{r.team}}</span></th><td class="num" style="font-size: 18px">{{r.left}}</td><td style="text-align: right; padding-right: 0"><button class="quiet" data-click="r.cancel" aria-label="{{r.cl}}">Cancel</button></td></tr>
+</tbody>
+</table>
+<p data-if="noOrd" style="margin: 0">Nothing waiting. A limit order that can't trade right away shows up here.</p>
+</div>
+</div>
+</section>
+
+<section style="background: #ffc629; padding: 24px clamp(16px, 3vw, 40px); display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: center">
+<div style="flex: 1 1 340px"><h2 class="num" style="margin: 0; font-size: 26px; font-weight: 600; line-height: 1.1">{{endTitle}}</h2><p style="margin: 4px 0 0; max-width: 68ch">{{endText}}</p></div>
+
+<div data-if="open" style="display: flex; flex-wrap: wrap; gap: 10px">
+<button data-click="endYes" style="min-height: 48px; padding: 0 18px; border: 0; border-radius: 4px; background: #10231a; color: #ffffff; font-weight: 600">{{endYesLabel}}</button>
+<button data-click="endNo" style="min-height: 48px; padding: 0 18px; border: 0; border-radius: 4px; background: #10231a; color: #ffffff; font-weight: 600">{{endNoLabel}}</button>
+</div>
+</section>
+</main>
+</div>
+</template>
+<script src="mockup.js"></script>
+</body>
+</html>
