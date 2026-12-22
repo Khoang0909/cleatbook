@@ -10,7 +10,7 @@ Kenneth confirmed these on 22 December 2026:
 
 - **Price units.** Prices are whole numbers from 1 to 99, and a winning contract pays 100. A price reads as a percent chance, and all money stays in integers.
 - **Order ownership.** Every order carries its owner's account id into the engine. The matching loop needs the owner to stop an account trading with itself.
-- **Weekly seasons.** Play runs in weekly seasons, and every player starts each one with the same balance. The amount is still choice 4 below.
+- **Weekly seasons.** Play runs in weekly seasons, and every player starts each one with 10,000 points.
 - **Bets still open at a reset.** They finish in the old season, so a late payout changes last week's standings and not the new week's money.
 
 ## Choices to make
@@ -20,9 +20,8 @@ Kenneth confirmed these on 22 December 2026:
 | 1 | Game cancelled or not played in time | Pay out at the last trade price | Pay 50 to each side, or refund what everyone paid | See [why not a refund](#why-not-a-refund). |
 | 2 | Postponement window | 48 hours from the original start | A week, or until the game is played | Points are not stuck for long. Too short if games are often moved by several days. |
 | 3 | Tied game | "Will the home team win?" resolves No | Pay 50 to each side | It is the literal answer to the question. |
-| 4 | Starting balance for each season | 10,000 points | Any other amount, such as 1,000 or 100,000 | It covers 100 contracts even at the highest prices. |
-| 5 | Trading during the game | Not in the first version; trading closes at the start | Trade until the final whistle | In-play trading needs a fast score feed, or players watching live beat everyone else. |
-| 6 | Which sport first | Not chosen; the rules avoid sport-specific terms | n/a | It affects ties, shortened games and choice 2. |
+| 4 | Trading during the game | Not in the first version; trading closes at the start | Trade until the final whistle | In-play trading needs a fast score feed, or players watching live beat everyone else. |
+| 5 | Which sport first | Not chosen; the rules avoid sport-specific terms | n/a | It affects ties, shortened games and choice 2. |
 
 ## Contracts
 
@@ -66,7 +65,8 @@ Each market has one book, priced in YES. The four things a player can do become 
 
 ## Balances and reserved funds
 
-- Every player gets 10,000 points for each season, and no top-ups during it. **[guess: choice 4]**
+- Every player gets 10,000 points for each season.
+- There are no top-ups during a season. **[guess]**
 - Someone who joins partway through a season gets the same full amount. **[guess]**
 - The AI market maker gets 1,000,000 points for each season, so that is the most it can lose in one. **[guess]**
 - Each market will cap what a player can lose or hold in it. The account layer checks the caps before an order reaches the book. The amounts are not chosen yet.

@@ -23,7 +23,7 @@ cmake -S . -B build-asan -DOB_SANITIZE=ON && cmake --build build-asan -j && ctes
 **Rules**
 
 - [x] Price units (whole numbers from 1 to 99, paying 100) and order ownership (an account id on every order)
-- [x] Weekly seasons, with everyone reset to the same balance and open bets finishing in the old season
+- [x] Weekly seasons, with everyone reset to 10,000 points and open bets finishing in the old season
 - [ ] Agree the rest of the [market rules](docs/market-rules.md)
 
 **Engine**
