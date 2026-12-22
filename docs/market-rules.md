@@ -2,20 +2,25 @@
 
 These are the rules for Cleatbook's play-money market: what is traded, what an order costs, and who gets paid when a game ends. None of it is built yet.
 
-Anything marked **[guess]** is a proposed default that Kenneth has not confirmed. The [choices to make](#choices-to-make) are listed first because the engine's order type depends on the first two.
+Anything marked **[guess]** is a proposed default that Kenneth has not confirmed. The [choices still to make](#choices-to-make) are listed first.
+
+## Decided
+
+Kenneth confirmed these on 22 December 2026:
+
+- **Price units.** Prices are whole numbers from 1 to 99, and a winning contract pays 100. A price reads as a percent chance, and all money stays in integers.
+- **Order ownership.** Every order carries its owner's account id into the engine. The matching loop needs the owner to stop an account trading with itself.
 
 ## Choices to make
 
 | # | Choice | Draft uses | Main alternative | Why the draft picks it |
 |---|---|---|---|---|
-| 1 | **Price units** | Whole points from 1 to 99; a winning contract pays 100 points | Finer ticks, such as tenths of a point | A price reads as a percent chance, and all money stays in integers. Finer ticks help only near 1 and 99, and changing later means rescaling every stored price and balance. |
-| 2 | **Order ownership** | Every order in the engine carries an account id; balances stay outside the engine | The engine knows only order ids, and an outer layer maps them to accounts | The matching loop needs the owner to stop an account trading with itself. The cost is one extra integer per order. |
-| 3 | Game cancelled or not played in time | Pay out at the last trade price | Pay 50 to each side, or refund what everyone paid | See [why not a refund](#why-not-a-refund). |
-| 4 | Postponement window | 48 hours from the original start | A week, or until the game is played | Points are not stuck for long. Too short if games are often moved by several days. |
-| 5 | Tied game | "Will the home team win?" resolves No | Pay 50 to each side | It is the literal answer to the question. |
-| 6 | Starting balance | 10,000 points once, no top-ups | A daily or weekly top-up, or a reset when broke | Leaderboards stay comparable, but a player who loses everything is out. |
-| 7 | Trading during the game | Not in the first version; trading closes at the start | Trade until the final whistle | In-play trading needs a fast score feed, or players watching live beat everyone else. |
-| 8 | Which sport first | Not chosen; the rules avoid sport-specific terms | n/a | It affects ties, shortened games and choice 4. |
+| 1 | Game cancelled or not played in time | Pay out at the last trade price | Pay 50 to each side, or refund what everyone paid | See [why not a refund](#why-not-a-refund). |
+| 2 | Postponement window | 48 hours from the original start | A week, or until the game is played | Points are not stuck for long. Too short if games are often moved by several days. |
+| 3 | Tied game | "Will the home team win?" resolves No | Pay 50 to each side | It is the literal answer to the question. |
+| 4 | Starting balance | 10,000 points once, no top-ups | A daily or weekly top-up, or a reset when broke | Leaderboards stay comparable, but a player who loses everything is out. |
+| 5 | Trading during the game | Not in the first version; trading closes at the start | Trade until the final whistle | In-play trading needs a fast score feed, or players watching live beat everyone else. |
+| 6 | Which sport first | Not chosen; the rules avoid sport-specific terms | n/a | It affects ties, shortened games and choice 2. |
 
 ## Contracts
 
@@ -25,9 +30,9 @@ Anything marked **[guess]** is a proposed default that Kenneth has not confirmed
 - The result is the league's official final result, including overtime. **[guess]**
 - Contracts are whole numbers. An order is for 1 to 10,000 contracts. **[guess]**
 
-## Prices and points **[guess: choice 1]**
+## Prices and points
 
-- The only unit is the **point**. Prices, balances and payouts are integers, so nothing is ever rounded.
+- The only unit is the **point**; the name is a **[guess]**, and the order book code says "cent". Prices, balances and payouts are integers, so nothing is ever rounded.
 - A limit price is a whole number from 1 to 99. A YES price of 62 implies about a 62% chance.
 - A YES price of `p` is the same as a NO price of `100 - p`.
 - Points have no cash value. They cannot be bought, redeemed or sent to another account.
@@ -49,17 +54,17 @@ Each market has one book, priced in YES. The four things a player can do become 
 - A market order fills what it can at once, and the rest is cancelled. It never rests.
 - A player can sell only contracts they hold. To bet against YES without holding any, buy NO.
 
-### Who owns an order **[guess: choice 2]**
+### Who owns an order
 
 - Every order belongs to exactly one account for its whole life. The order carries that account's id into the engine, and each trade reports both account ids.
-- The engine treats the id as a plain label. It never sees balances. The account layer checks and reserves funds before an order reaches the engine.
+- The engine treats the id as a plain label. It never sees balances. The account layer checks and reserves funds before an order reaches the engine. **[guess]**
 - Only the owner can cancel an order. The one exception is the system cancelling every order when a market closes or pauses.
 - An account cannot trade with itself. If an incoming order would match the same account's resting order, the rest of the incoming order is cancelled. **[guess]**
 - The AI market maker is an ordinary account with its own id and the same rules.
 
 ## Balances and reserved funds
 
-- A new account gets 10,000 points once. **[guess: choice 6]**
+- A new account gets 10,000 points once. **[guess: choice 4]**
 - The AI market maker gets 1,000,000 points once. Its losses are capped at that amount. **[guess]**
 - An account's points are either **available** or **reserved** for open orders. Neither can go below zero, so there is no borrowing.
 
@@ -105,9 +110,9 @@ Two checks must hold after every event, and make good tests:
 |---|---|---|
 | Ends, answer is yes | 100 | 0 |
 | Ends, answer is no | 0 | 100 |
-| Ends in a tie, for a "will this team win?" market **[guess: choice 5]** | 0 | 100 |
-| Postponed, and starts within 48 hours of the original start **[guess: choice 4]** | By the final result | By the final result |
-| Postponed beyond 48 hours, or cancelled **[guess: choice 3]** | Last trade price `s` | `100 - s` |
+| Ends in a tie, for a "will this team win?" market **[guess: choice 3]** | 0 | 100 |
+| Postponed, and starts within 48 hours of the original start **[guess: choice 2]** | By the final result | By the final result |
+| Postponed beyond 48 hours, or cancelled **[guess: choice 1]** | Last trade price `s` | `100 - s` |
 | Stopped partway, and the league declares an official result within 48 hours **[guess]** | By that result | By that result |
 | Stopped partway, with no official result within 48 hours **[guess]** | Last trade price `s` | `100 - s` |
 

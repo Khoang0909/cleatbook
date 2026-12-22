@@ -22,7 +22,8 @@ cmake -S . -B build-asan -DOB_SANITIZE=ON && cmake --build build-asan -j && ctes
 
 **Rules**
 
-- [ ] Agree the [market rules](docs/market-rules.md), starting with price units and order ownership (the order type below depends on both)
+- [x] Price units (whole numbers from 1 to 99, paying 100) and order ownership (an account id on every order)
+- [ ] Agree the rest of the [market rules](docs/market-rules.md)
 
 **Engine**
 
