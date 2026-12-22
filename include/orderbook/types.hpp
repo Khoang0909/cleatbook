@@ -35,4 +35,26 @@ struct Order {
   bool operator==(const Order&) const = default;
 };
 
+// An order with no price limit. It takes what is available and never rests.
+struct MarketOrder {
+  OrderId id{};
+  UserId owner{};
+  Side side{};
+  Quantity quantity{};
+};
+
+// One match. The maker was resting in the book and sets the price; the taker is
+// the incoming order.
+struct Trade {
+  OrderId maker_id{};
+  OrderId taker_id{};
+  UserId maker_owner{};
+  UserId taker_owner{};
+  Side taker_side{};
+  Price price{};
+  Quantity quantity{};
+
+  bool operator==(const Trade&) const = default;
+};
+
 }  // namespace ob
