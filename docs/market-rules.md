@@ -11,6 +11,7 @@ Kenneth confirmed these on 22 December 2026:
 - **Price units.** Prices are whole numbers from 1 to 99, and a winning contract pays 100. A price reads as a percent chance, and all money stays in integers.
 - **Order ownership.** Every order carries its owner's account id into the engine. The matching loop needs the owner to stop an account trading with itself.
 - **Weekly seasons.** Play runs in weekly seasons, and every player starts each one with the same balance. The amount is still choice 4 below.
+- **Bets still open at a reset.** They finish in the old season, so a late payout changes last week's standings and not the new week's money.
 
 ## Choices to make
 
@@ -22,7 +23,6 @@ Kenneth confirmed these on 22 December 2026:
 | 4 | Starting balance for each season | 10,000 points | Any other amount, such as 1,000 or 100,000 | It covers 100 contracts even at the highest prices. |
 | 5 | Trading during the game | Not in the first version; trading closes at the start | Trade until the final whistle | In-play trading needs a fast score feed, or players watching live beat everyone else. |
 | 6 | Which sport first | Not chosen; the rules avoid sport-specific terms | n/a | It affects ties, shortened games and choice 2. |
-| 7 | Markets still unsettled when a season ends | They finish in the old season and never touch the new balance | Settle them all at the last trade price when the season ends | See [seasons](#seasons). Results stay real, but last week's standings can stay provisional for a few days. |
 
 ## Contracts
 
@@ -103,13 +103,13 @@ Two checks must hold after every event, and make good tests:
 
 ## Seasons
 
-A season lasts one week. The day and hour it starts are not chosen yet. The weekly reset is decided; how it works below is a **[guess: choice 7]**.
+A season lasts one week. The day and hour it starts are not chosen yet. The weekly reset is decided, and so is letting open bets finish in the old season. Details marked **[guess]** are not.
 
 - **Each season has its own balances.** A reset does not edit or remove old points. It opens a new balance for every account and grants the starting amount. Points never move between seasons.
-- **A market belongs to the season its game was first scheduled to start in**, even if the game is then postponed. It opens for trading no earlier than that season starts.
-- **When a season ends, all its open orders are cancelled** and their points or contracts are released within that season. No market from that season trades again.
+- **A market belongs to the season its game was first scheduled to start in**, even if the game is then postponed. It opens for trading no earlier than that season starts. **[guess]**
+- **When a season ends, all its open orders are cancelled** and their points or contracts are released within that season. No market from that season trades again. **[guess]**
 - **Positions are kept until the market settles.** The payout goes to the old season's balance, so it changes last week's standings and not this week's money.
-- **Standings are provisional until the season's last market settles.** Players are ranked by profit, which is final balance minus starting balance. The market maker is not ranked.
+- **Standings are provisional until the season's last market settles.** Players are ranked by profit, which is final balance minus starting balance. The market maker is not ranked. **[guess]**
 
 **Postponed games.** Suppose a game is due an hour before the season ends and is postponed by a day. Its market is paused, and the season ends before the game is played. The market does not reopen, but it still pays by the final result, because the game started within the 48-hour window. In the slowest case, a game starts 48 hours late, is stopped, and waits another 48 hours for an official result. Standings are then final a little over four days into the next season, once someone confirms the result.
 
