@@ -6,6 +6,7 @@
 #include <list>
 #include <optional>
 #include <unordered_map>
+#include <vector>
 
 #include "orderbook/types.hpp"
 
@@ -16,7 +17,24 @@ enum class AddResult : std::uint8_t {
   InvalidPrice,     // outside [kMinPrice, kMaxPrice]
   InvalidQuantity,  // zero
   DuplicateId,      // an order with this id is already resting
-  WouldCross,       // would trade against the other side; needs matching first
+  WouldCross,       // would trade against the other side; use submit_limit
+};
+
+enum class SubmitStatus : std::uint8_t {
+  Accepted,
+  InvalidPrice,     // outside [kMinPrice, kMaxPrice]
+  InvalidQuantity,  // zero
+  DuplicateId,      // an order with this id is already resting
+};
+
+// What happened to a submitted order. If accepted, filled + rested + cancelled
+// is the submitted quantity; otherwise all three are zero.
+struct SubmitResult {
+  SubmitStatus status = SubmitStatus::Accepted;
+  std::vector<Trade> trades{};  // in execution order
+  Quantity filled = 0;
+  Quantity rested = 0;
+  Quantity cancelled = 0;
 };
 
 // All resting orders at one price on one side, oldest first.
@@ -33,9 +51,9 @@ class PriceLevel {
   std::uint64_t total_quantity_ = 0;
 };
 
-// Resting limit orders for one contract. It does not match: an order that
-// would trade is refused, so the best bid is always below the best ask.
-// Not thread-safe.
+// Resting limit orders for one contract, matched by price and then arrival. The
+// best bid is always below the best ask. Orders with the same owner can trade
+// with each other. Not thread-safe.
 class OrderBook {
  public:
   OrderBook() = default;
@@ -44,8 +62,17 @@ class OrderBook {
   OrderBook(const OrderBook&) = delete;
   OrderBook& operator=(const OrderBook&) = delete;
 
-  // Rests the order behind every other order at its price. The book is
-  // unchanged unless the result is Added. O(1) on average.
+  // Trades as much as the limit price allows and rests the remainder. If it
+  // throws, the book is unchanged.
+  [[nodiscard]] SubmitResult submit_limit(const Order& order);
+
+  // Trades at any price and cancels the remainder. If it throws, the book is
+  // unchanged.
+  [[nodiscard]] SubmitResult submit_market(const MarketOrder& order);
+
+  // Rests the order without trading, or refuses it if it would trade. It goes
+  // behind every other order at its price. The book is unchanged unless the
+  // result is Added. O(1) on average.
   [[nodiscard]] AddResult add(const Order& order);
 
   // Removes a resting order and returns it, or nullopt if the id is not
@@ -72,6 +99,15 @@ class OrderBook {
   using Levels = std::array<PriceLevel, kPayout + 1>;
 
   Levels& side_levels(Side side) { return side == Side::Buy ? bids_ : asks_; }
+
+  // Matches an order whose price is already valid.
+  SubmitResult match(const Order& taker, bool rest_remainder);
+
+  // Takes quantity from a resting order, removing it once nothing is left.
+  void fill(OrderId id, Quantity quantity);
+
+  // Moves the one order in `node`, already in index_, to the back of its level.
+  void rest(std::list<Order>& node);
 
   Levels bids_;
   Levels asks_;
