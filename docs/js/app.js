@@ -62,11 +62,14 @@ function gamesPage() {
   return () => bands.forEach((el, i) => {
     const g = market.games[i];
     paintSplit(el, g);
-    const held = ['yes', 'no'].filter((s) => g.held[s].n).map((s) => `${g.held[s].n} ${word(s)}`).join(', ');
-    both(el, 'left', g.result ? outcome(g) : g.when);
-    both(el, 'right', held ? `You hold ${held}` : '');
+    // Each holding sits on the side it backs, and the start time takes the free side.
+    const backing = (s) => g.held[s].n && `You hold ${g.held[s].n} on ${(s === 'yes' ? g.home : g.away).name}`;
+    const [home, away] = [backing('yes'), backing('no')];
+    both(el, 'left', g.result ? outcome(g) : home || g.when);
+    both(el, 'right', away || (home && !g.result ? g.when : ''));
+    const held = [home, away].filter(Boolean).join('. ');
     el.setAttribute('aria-label', g.result ? `${g.home.name} against ${g.away.name}. ${outcome(g)}.`
-      : `${g.home.name} against ${g.away.name}, ${g.when}. ${g.home.name} to win trades at ${g.last}.${held ? ` You hold ${held}.` : ''}`);
+      : `${g.home.name} against ${g.away.name}, ${g.when}. ${g.home.name} to win trades at ${g.last}.${held ? ` ${held}.` : ''}`);
   });
 }
 
