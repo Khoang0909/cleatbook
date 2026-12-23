@@ -43,7 +43,8 @@ h3 { font-size: 18px; font-weight: 700; font-stretch: 90%; }
 
 /* ---- Header and footer ---- */
 .top { display: flex; align-items: center; gap: 12px 36px; padding: 0 var(--edge); height: 64px; }
-.mark { font: 850 26px/1 var(--display); font-stretch: 125%; text-decoration: none; }
+.mark { display: flex; align-items: center; gap: 10px; font: 850 26px/1 var(--display); font-stretch: 125%; text-decoration: none; }
+.mark svg { flex: none; width: 32px; height: 32px; fill: currentColor; }
 .top nav { display: flex; gap: 4px; flex: 1; }
 .top nav a { text-decoration: none; font-weight: 600; padding: 10px 12px; color: var(--soft); }
 .top nav a:hover { color: var(--ink); }
@@ -246,3 +247,8 @@ tr.you td { font-weight: 750; }
   .ends-if p { display: flex; justify-content: space-between; align-items: baseline; }
 }
 @media (prefers-reduced-motion: reduce) { *, .split, .band { transition: none !important; } }
+@media (max-width: 380px) {
+  .mark { font-size: 22px; gap: 7px; }
+  .mark svg { width: 27px; height: 27px; }
+}
+@media (max-width: 340px) { .mark svg { display: none; } }
