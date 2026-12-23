@@ -12,6 +12,7 @@ export const START = 10000;
 export const MAX_QTY = 10000;
 const HISTORY = 48;
 const TRADES = 10;
+const ENOUGH = 500; // the crowd offers at least this many at its best price
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const other = (side) => (side === 'yes' ? 'no' : 'yes');
@@ -139,13 +140,13 @@ export class Market {
       }
     }
 
-    const mine = { act, side, price: limit };
+    const mine = { act, side, price: limit, total: qty };
     const { left, fills, metSelf } = this.#match(g, bid, toYes(side, limit), qty, true);
     for (const f of fills) this.#settleFill(g, mine, f.p, f.q);
 
     const done = qty - left;
     const said = [];
-    if (done) said.push(`${act === 'buy' ? 'Bought' : 'Sold'} ${done} ${name}.`);
+    if (done) said.push(`${act === 'buy' ? 'Bought' : 'Sold'} ${left ? `${done} of ${qty}` : done} ${name}.`);
     if (left && !market && !metSelf) {
       g[bid ? 'bids' : 'asks'].push({ id: ++this.nextId, p: toYes(side, limit), q: left, mine });
       said.push(`${left} waiting at ${limit}. ${act === 'buy' ? 'They only count as a bet' : 'They are sold'} once someone trades with you.`);
@@ -183,9 +184,9 @@ export class Market {
     const paid = 100 * won;
     this.available += paid;
     // Profit covers the whole game, with what was sold or cashed in before the end.
-    const { spent, early } = g.tab;
+    const { spent, early, bought } = g.tab;
     const receipt = {
-      game: g, result, won, lost, paid, spent, early, profit: early + paid - spent,
+      game: g, result, won, lost, paid, spent, early, bought, profit: early + paid - spent,
       unfilled: count(unfilled, () => 1), returned: count(unfilled, (o) => o.mine.price),
     };
     if (spent) this.results.unshift(receipt);
@@ -203,7 +204,7 @@ export class Market {
     if (roll < 0.4) {
       const mid = (this.bestBid(g) + this.bestAsk(g)) / 2;
       const bid = this.#rand() < 0.5 + (g.mood - mid) * 0.2;
-      this.#match(g, bid, bid ? 99 : 1, 4 + Math.floor(this.#rand() * 45), false);
+      this.#match(g, bid, bid ? 99 : 1, 40 + Math.floor(this.#rand() * 450), false);
     } else if (roll < 0.75) {
       this.#crowdOrder(g, true);
       this.#crowdOrder(g, false);
@@ -226,7 +227,8 @@ export class Market {
     const g = {
       ...info, mood: info.fair, last: info.fair, bids: [], asks: [], trades: [], history: [],
       held: { yes: { n: 0, cost: 0 }, no: { n: 0, cost: 0 } }, volume: 0, result: null, receipt: null,
-      tab: { spent: 0, early: 0 }, sample: null, // points paid for contracts, and got back before the end
+      tab: { spent: 0, early: 0, bought: 0 }, // points paid and got back before the end, contracts bought
+      sample: null,
     };
     for (let i = 0, p = g.fair; i < HISTORY; i++) {
       g.history.push(p); // newest first
@@ -235,9 +237,9 @@ export class Market {
     for (let i = 0; i < 26; i++) { this.#crowdOrder(g, true); this.#crowdOrder(g, false); }
     this.#stock(g);
     for (let i = 0; i < TRADES; i++) {
-      g.trades.push({ p: g.history[i], q: 3 + Math.floor(this.#rand() * 60), by: this.#rand() < 0.5 ? 'Yes' : 'No' });
+      g.trades.push({ p: g.history[i], q: 30 + Math.floor(this.#rand() * 460), by: this.#rand() < 0.5 ? 'Yes' : 'No' });
     }
-    g.volume = 900 + Math.floor(this.#rand() * 4200);
+    g.volume = 9000 + Math.floor(this.#rand() * 42000);
     return g;
   }
 
@@ -253,13 +255,22 @@ export class Market {
     const p = clamp(Math.round(g.mood) + (bid ? -away : away), 1, 99);
     const facing = bid ? this.bestAsk(g) : this.bestBid(g);
     if (facing !== null && (bid ? p >= facing : p <= facing)) return;
-    g[bid ? 'bids' : 'asks'].push({ id: ++this.nextId, p, q: 5 + Math.floor(this.#rand() * 70) });
+    g[bid ? 'bids' : 'asks'].push({ id: ++this.nextId, p, q: ENOUGH + Math.floor(this.#rand() * 700) });
   }
 
-  /** Keeps at least seven price levels on each side. */
+  /**
+   * Keeps at least seven price levels on each side, with ENOUGH at the crowd's
+   * best price. When less is left there, the crowd takes it back, so the price moves on.
+   */
   #stock(g) {
     for (const bid of [true, false]) {
-      for (let i = 0; i < 40 && this.depth(g, bid ? 'bids' : 'asks').length < 7; i++) this.#crowdOrder(g, bid);
+      const book = bid ? 'bids' : 'asks';
+      for (;;) {
+        const thin = this.depth(g, book).find((l) => l.q > l.mine);
+        if (!thin || thin.q - thin.mine >= ENOUGH) break;
+        g[book] = g[book].filter((o) => o.mine || o.p !== thin.p);
+      }
+      for (let i = 0; i < 40 && this.depth(g, book).length < 7; i++) this.#crowdOrder(g, bid);
     }
   }
 
@@ -311,6 +322,7 @@ export class Market {
       h.n += k;
       h.cost += unit * k;
       g.tab.spent += unit * k;
+      g.tab.bought += k;
     } else {
       h.cost -= (h.cost * k) / h.n;
       h.n -= k;
