@@ -50,6 +50,12 @@ export class Market {
     return p === null ? null : toYes(side, p);
   }
 
+  /** The best price another player offers for a holding. Your own orders don't count. */
+  #resale(g, side) {
+    const best = this.#queue(g, side === 'no').find((o) => !o.mine);
+    return best ? toYes(side, best.p) : null;
+  }
+
   /** Total size at each price, best first. */
   depth(g, which) {
     const levels = new Map();
@@ -88,7 +94,7 @@ export class Market {
   positions() {
     return this.games.flatMap((g) => ['yes', 'no'].filter((s) => g.held[s].n).map((side) => {
       const { n, cost } = g.held[side];
-      const each = this.quote(g, 'sell', side) ?? cost / n;
+      const each = this.#resale(g, side) ?? cost / n;
       return { game: g, side, n, cost, paid: cost / n, each, worth: Math.round(each * n) };
     }));
   }
@@ -118,7 +124,9 @@ export class Market {
     const limit = market ? (act === 'buy' ? 99 : 1) : price;
 
     if (act === 'buy') {
-      const need = market ? this.preview(g, { act, side, type, qty }).points : limit * qty;
+      // What fills now costs the seller's price, which can be below your limit.
+      const now = this.preview(g, { act, side, type, price, qty });
+      const need = now.points + (market ? 0 : limit * now.left);
       if (need > this.available) {
         return fail(`That costs ${need.toLocaleString('en-US')} points and you have ${Math.round(this.available).toLocaleString('en-US')}. Lower the price or buy fewer.`);
       }
@@ -140,14 +148,14 @@ export class Market {
     if (done) said.push(`${act === 'buy' ? 'Bought' : 'Sold'} ${done} ${name}.`);
     if (left && !market && !metSelf) {
       g[bid ? 'bids' : 'asks'].push({ id: ++this.nextId, p: toYes(side, limit), q: left, mine });
-      said.push(`${left} waiting at ${limit}.`);
+      said.push(`${left} waiting at ${limit}. ${act === 'buy' ? 'They only count as a bet' : 'They are sold'} once someone trades with you.`);
     } else if (left) {
       if (act === 'buy') this.#reserve(-limit * left);
       said.push(metSelf ? `${left} cancelled, because you can't trade with your own order.`
         : `${left} cancelled, because nobody was left to trade with.`);
     }
     const pairs = this.#cashPairs(g);
-    if (pairs) said.push(`${pairs} Yes and No pairs cashed in for 100 each.`);
+    if (pairs) said.push(`You held the other side too, so ${pairs} Yes and No ${pairs === 1 ? 'pair' : 'pairs'} cashed in at 100 each.`);
     this.#stock(g);
     return { ok: true, text: said.join(' ') };
   }
@@ -166,12 +174,22 @@ export class Market {
 
   /** Ends a game and pays it out: 100 for each winning contract. */
   settle(g, result) {
-    for (const o of [...g.bids, ...g.asks]) if (o.mine) this.cancel(g, o.id);
-    const paid = 100 * g.held[result].n;
-    const cost = g.held.yes.cost + g.held.no.cost;
+    const waiting = [...g.bids, ...g.asks].filter((o) => o.mine);
+    const unfilled = waiting.filter((o) => o.mine.act === 'buy');
+    const count = (list, points) => list.reduce((n, o) => n + o.q * points(o), 0);
+    for (const o of waiting) this.cancel(g, o.id);
+    const won = g.held[result].n;
+    const lost = g.held[other(result)].n;
+    const paid = 100 * won;
     this.available += paid;
-    if (cost) this.results.unshift({ game: g, result, paid, profit: Math.round(paid - cost) });
-    Object.assign(g, { result, paid, last: result === 'yes' ? 100 : 0, bids: [], asks: [] });
+    // Profit covers the whole game, with what was sold or cashed in before the end.
+    const { spent, early } = g.tab;
+    const receipt = {
+      game: g, result, won, lost, paid, spent, early, profit: early + paid - spent,
+      unfilled: count(unfilled, () => 1), returned: count(unfilled, (o) => o.mine.price),
+    };
+    if (spent) this.results.unshift(receipt);
+    Object.assign(g, { result, receipt, last: result === 'yes' ? 100 : 0, bids: [], asks: [] });
     g.held = { yes: { n: 0, cost: 0 }, no: { n: 0, cost: 0 } };
   }
 
@@ -207,7 +225,8 @@ export class Market {
   #open(info) {
     const g = {
       ...info, mood: info.fair, last: info.fair, bids: [], asks: [], trades: [], history: [],
-      held: { yes: { n: 0, cost: 0 }, no: { n: 0, cost: 0 } }, volume: 0, result: null, paid: 0,
+      held: { yes: { n: 0, cost: 0 }, no: { n: 0, cost: 0 } }, volume: 0, result: null, receipt: null,
+      tab: { spent: 0, early: 0 }, sample: null, // points paid for contracts, and got back before the end
     };
     for (let i = 0, p = g.fair; i < HISTORY; i++) {
       g.history.push(p); // newest first
@@ -224,6 +243,8 @@ export class Market {
 
   #grant(g, side, n, price) {
     g.held[side] = { n, cost: n * price };
+    g.tab.spent += n * price;
+    g.sample = { side, n, price };
     this.available -= n * price;
   }
 
@@ -289,9 +310,11 @@ export class Market {
       this.available += (price - unit) * k;
       h.n += k;
       h.cost += unit * k;
+      g.tab.spent += unit * k;
     } else {
       h.cost -= (h.cost * k) / h.n;
       h.n -= k;
+      g.tab.early += unit * k;
       this.available += unit * k;
     }
   }
@@ -305,6 +328,7 @@ export class Market {
       h.cost -= (h.cost * pairs) / h.n;
       h.n -= pairs;
     }
+    g.tab.early += 100 * pairs;
     this.available += 100 * pairs;
     return pairs;
   }
