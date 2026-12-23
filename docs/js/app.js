@@ -210,6 +210,7 @@ function gamePage(g) {
     const valid = t.qty >= 1 && t.qty <= 10000 && (!limit || (t.price >= 1 && t.price <= 99));
     let sums = [];
     let plain = '';
+    let part = ''; // the button's words when only some would trade right away
     let waits = false; // true when nothing would trade right away
     if (!open) {
       const { spent, profit } = g.receipt;
@@ -219,24 +220,28 @@ function gamePage(g) {
     else if (!valid) plain = 'Enter a price from 1 to 99 and between 1 and 10,000 contracts.';
     else {
       const v = market.preview(g, t);
-      const n = limit ? t.qty : v.now;
-      const points = v.points + (limit ? v.left * t.price : 0);
-      sums = t.act === 'buy'
-        ? [['You pay', fmt(points)], ['If you’re right', fmt(100 * n)], ['Your profit', signed(100 * n - points)]]
-        : [['You receive', fmt(points)], ['You can sell', fmt(market.sellable(g, t.side))]];
+      // Only what trades now is a bet, so only that counts towards the payout.
+      if (v.left) sums.push([t.act === 'buy' ? 'Buying now' : 'Selling now', `${fmt(v.now)} of ${fmt(t.qty)}`]);
+      if (t.act === 'buy') {
+        if (v.now) sums.push(['You pay', fmt(v.points)], ['If you’re right', fmt(100 * v.now)], ['Your profit', signed(100 * v.now - v.points)]);
+        if (v.left && limit) sums.push([`Held for the ${fmt(v.left)} waiting`, fmt(v.left * t.price)]);
+      } else sums.push(['You receive', fmt(v.points)], ['You can sell', fmt(market.sellable(g, t.side))]);
       const verb = t.act === 'buy' ? 'fill' : 'sell';
       waits = limit && !v.now;
       const best = market.quote(g, t.act, t.side);
       if (waits) plain = `Nobody ${t.act === 'buy' ? 'sells' : 'pays'} ${word(t.side)} at ${t.price} right now, so this order waits${t.act === 'buy' ? ' and isn’t a bet yet' : ''}.${best ? ` The best price is ${best}.` : ''}`;
       else if (!v.now) plain = 'Nobody is there to trade with right now.';
-      else if (!v.left) plain = `All ${v.now} ${verb} right away.`;
-      else plain = `${v.now} ${verb} right away and ${v.left} ${limit ? (v.left === 1 ? 'waits' : 'wait') + ' in the book' : 'can’t be filled'}.`;
+      else if (!v.left) plain = `All ${fmt(v.now)} ${verb} right away.`;
+      else plain = `${fmt(v.now)} ${verb} right away and ${fmt(v.left)} ${limit ? (v.left === 1 ? 'waits' : 'wait') + ' in the book' : 'can’t be filled'}.${limit && t.act === 'buy' ? ' Those aren’t a bet until someone sells to you.' : ''}`;
+      part = limit && v.now > 0 && v.left > 0 ? `${t.act === 'buy' ? 'Buy' : 'Sell'} ${fmt(v.now)} now, ${fmt(v.left)} wait` : '';
+      const need = v.points + (limit ? v.left * t.price : 0);
+      if (t.act === 'buy' && need > market.available) plain = `This needs ${fmt(need)} points and you have ${fmt(market.available)}. Lower the price or buy fewer.`;
     }
     html($('[data-sums]'), sums.map(([k, v]) => `<div><dt>${k}</dt><dd class="num">${v}</dd></div>`).join(''));
     put($('[data-plain]'), plain);
     const go = $('[data-go]');
     put(go, open ? waits ? `${t.act === 'buy' ? `Offer ${t.price} for ${fmt(t.qty)}` : `Ask ${t.price} for ${fmt(t.qty)}`} ${word(t.side)}`
-      : `${t.act === 'buy' ? 'Buy' : 'Sell'} ${valid ? fmt(t.qty) : ''} ${word(t.side)}`.replace('  ', ' ') : 'Game over');
+      : part || `${t.act === 'buy' ? 'Buy' : 'Sell'} ${valid ? fmt(t.qty) : ''} ${word(t.side)}`.replace('  ', ' ') : 'Game over');
     go.disabled = !open;
     go.className = `go ${t.side}`;
     const said = $('[data-said]');
@@ -275,7 +280,7 @@ function gamePage(g) {
     const waiting = market.orders().filter((o) => o.game === g);
     const asked = waiting.reduce((n, o) => n + (o.act === 'buy' ? o.left : 0), 0);
     html($('[data-mine]'), held.map((p) => `<div class="stub ${p.side}"><strong>${p.n} ${word(p.side)}</strong><span>Cost ${fmt(p.cost)}, now worth ${fmt(p.worth)}</span><b class="num">${signed(p.worth - p.cost)}</b></div>`).join('')
-      + waiting.map((o) => `<div class="stub wait"><strong>${o.act === 'buy' ? 'Buy' : 'Sell'} ${o.left} ${word(o.side)} at ${o.price}</strong><span>${o.act === 'buy' ? 'Waiting, not a bet yet' : 'Waiting for a buyer'}</span><button type="button" class="line-btn" data-cancel="${o.id}">Cancel</button></div>`).join('')
+      + waiting.map((o) => `<div class="stub wait"><strong>${o.act === 'buy' ? 'Buy' : 'Sell'} ${o.left} ${word(o.side)} at ${o.price}</strong><span>${o.total > o.left ? `${fmt(o.total - o.left)} of ${fmt(o.total)} ${o.act === 'buy' ? 'bought' : 'sold'}. ` : ''}${o.act === 'buy' ? 'Waiting, not a bet yet' : 'Waiting for a buyer'}</span><button type="button" class="line-btn" data-cancel="${o.id}">Cancel</button></div>`).join('')
       || (open ? '<p class="empty">Nothing yet. Pick Yes or No in the ticket to take a side.</p>' : receipt(g)));
     html($('[data-whistle]'), open ? `<h3>Try the ending</h3><p>Blow the whistle to see who gets paid. Only this demo lets you do that.${asked ? ` <strong>${fmt(asked)} you ordered ${asked === 1 ? 'is' : 'are'} still waiting and won’t count.</strong>` : held.length ? '' : ' <strong>You have no bet on this game yet.</strong>'}</p>
       <div class="ends"><button type="button" class="line-btn" data-end="yes">${g.home.name} win</button><button type="button" class="line-btn" data-end="no">${g.away.name} win</button></div>` : '');
@@ -293,7 +298,7 @@ function receipt(g) {
   if (r.spent) lines.push(['Your profit', signed(r.profit)]);
   const notes = [];
   if (!r.spent) notes.push('You had no bet on this game.');
-  if (r.unfilled) notes.push(`${fmt(r.unfilled)} you ordered never found a seller, so ${r.unfilled === 1 ? 'it wasn’t a bet' : 'they weren’t bets'}. The ${fmt(r.returned)} points held for ${r.unfilled === 1 ? 'it' : 'them'} came back.`);
+  if (r.unfilled) notes.push(`${r.bought ? `${fmt(r.bought)} of the ${fmt(r.bought + r.unfilled)} you ordered ${r.bought === 1 ? 'was' : 'were'} bought. The other ${fmt(r.unfilled)}` : `The ${fmt(r.unfilled)} you ordered`} never found a seller, so ${r.unfilled === 1 ? 'it wasn’t a bet' : 'they weren’t bets'}. The ${fmt(r.returned)} points held for ${r.unfilled === 1 ? 'it' : 'them'} came back.`);
   if (g.sample) notes.push(`This includes the ${g.sample.n} ${word(g.sample.side)} at ${g.sample.price} that the demo starts you with.`);
   return `${lines.length ? `<dl class="sums">${lines.map(([k, v]) => `<div><dt>${k}</dt><dd class="num">${v}</dd></div>`).join('')}</dl>` : ''}
     ${notes.map((n) => `<p class="empty">${n}</p>`).join('')}`;
@@ -336,7 +341,7 @@ function betsPage() {
     }).join('') || '<p class="empty">No open bets. <a href="#games">Pick a game</a> to make one.</p>');
     html($('[data-wait]'), market.orders().map((o) => `<div class="stub wait"><strong>${o.act === 'buy' ? 'Buy' : 'Sell'} ${o.left} ${word(o.side)} at ${o.price}</strong><span>${o.game.home.name} against ${o.game.away.name}</span><button type="button" class="line-btn" data-cancel="${o.id}" data-game="${o.game.id}">Cancel</button></div>`).join('')
       || '<p class="empty">Nothing waiting. An order that can’t trade right away shows up here.</p>');
-    html($('[data-done]'), market.results.map((r) => `<div class="stub"><strong>${r.game.home.name} against ${r.game.away.name}</strong><span>${outcome(r.game)}. Cost ${fmt(r.spent)}, got back ${fmt(r.early + r.paid)}</span><b class="num">${signed(r.profit)}</b></div>`).join('')
+    html($('[data-done]'), market.results.map((r) => `<div class="stub"><strong>${r.game.home.name} against ${r.game.away.name}</strong><span>${outcome(r.game)}. Cost ${fmt(r.spent)}, got back ${fmt(r.early + r.paid)}${r.unfilled ? `. ${fmt(r.bought)} of ${fmt(r.bought + r.unfilled)} ordered were bought` : ''}</span><b class="num">${signed(r.profit)}</b></div>`).join('')
       || '<p class="empty">Nothing settled yet. To see a payout, open a game and end it.</p>');
   };
 }
