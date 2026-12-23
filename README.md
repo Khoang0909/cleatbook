@@ -2,6 +2,8 @@
 
 A play-money sports prediction market, planned on top of a C++20 limit order book and matching engine.
 
+**[Try the clickable mockup](https://khoang0909.github.io/cleatbook/)** of the planned trading screen. It is a design demo with made-up games and prices, and it does not run on the C++ engine, which is still being built.
+
 **Status: early.** The build, test and CI setup is done; the engine itself is being written now. Planned: price-time priority, limit and market orders, O(1) cancels, unit tests and latency benchmarks, then live market features and an AI market maker (see Roadmap).
 
 ## Build and test
