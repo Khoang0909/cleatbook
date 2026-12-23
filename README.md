@@ -8,9 +8,9 @@ A play-money sports prediction market, planned on top of a C++20 limit order boo
 
 ## Design
 
-[![A Cleatbook game page: the field is split between the Eagles at 62 and the Cowboys at 38, with an order form beside it](docs/design-preview.png)](https://www.figma.com/design/YNLunIzvZ5ZzZqRKFzLR3N)
+[![A Cleatbook game page: the field is split between the Eagles at 62 and the Cowboys at 38, with an order form beside it](docs/design-preview.png)](https://www.figma.com/community/file/1717392594263975172)
 
-**[Open the design in Figma](https://www.figma.com/design/YNLunIzvZ5ZzZqRKFzLR3N)**: the main screens on desktop and phone, plus the style guide and logo. The games, prices and players are sample data, and Cleatbook is not affiliated with the NFL or its teams.
+**[Open the design on Figma Community](https://www.figma.com/community/file/1717392594263975172)**: the main screens on desktop and phone, plus the style guide and logo. The games, prices and players are sample data, and Cleatbook is not affiliated with the NFL or its teams.
 
 ## Build and test
 
