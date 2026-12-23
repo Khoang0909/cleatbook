@@ -6,6 +6,12 @@ A play-money sports prediction market, planned on top of a C++20 limit order boo
 
 **Status: early.** The build, test and CI setup is done; the engine itself is being written now. Planned: price-time priority, limit and market orders, O(1) cancels, unit tests and latency benchmarks, then live market features and an AI market maker (see Roadmap).
 
+## Design
+
+[![A Cleatbook game page: the field is split between the Eagles at 62 and the Cowboys at 38, with an order form beside it](docs/design-preview.png)](https://www.figma.com/design/YNLunIzvZ5ZzZqRKFzLR3N)
+
+**[Open the design in Figma](https://www.figma.com/design/YNLunIzvZ5ZzZqRKFzLR3N)**: the main screens on desktop and phone, plus the style guide and logo. The games, prices and players are sample data, and Cleatbook is not affiliated with the NFL or its teams.
+
 ## Build and test
 
 ```bash
